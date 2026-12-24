@@ -28,8 +28,8 @@ if (reference) {
 }
 ```
 
-Search and Inspect are anonymous. Create a key in the
-[dashboard](https://beatapi.io/dashboard/apikeys) for execution, then construct
+Search and Inspect are anonymous. Create a key in the BeatAPI dashboard
+for execution, then construct
 `new BeatAPIClient({ apiKey: process.env.BEATAPI_API_KEY })`. Never expose that
 key in browser code.
 

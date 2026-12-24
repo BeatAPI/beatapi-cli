@@ -2,6 +2,7 @@
   "name": "beatapi-cli-workspace",
   "version": "0.4.0",
   "private": true,
+  "homepage": "https://beatapi.io/docs",
   "description": "Official CLI and TypeScript SDK for BeatAPI, the professional capability layer for any agent.",
   "type": "module",
   "workspaces": [

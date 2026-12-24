@@ -1,20 +1,88 @@
 # BeatAPI CLI & TypeScript SDK
 
-**The professional capability layer for any agent.**
+Install the [BeatAPI skill](https://beatapi.io/SKILL.md) for your coding agent,
+check connectivity without a key, and [save generated files locally](#save-media-without-printing-file-contents).
 
-Discover and run AI models, data APIs, and workflows through BeatAPI — from a
-terminal, a script, or an AI agent. Use one API key for execution and get
-structured JSON results.
+```sh
+npx beatapi init
+npx beatapi doctor --json
+```
 
-- Discover current models and data capabilities before integrating them.
-- Inspect the input contract for a selected capability.
-- Run a request and follow asynchronous tasks to completion.
-- Use the CLI for automation or the TypeScript SDK in your application.
+The published 0.4.0 CLI predates these commands. For a local checkout, run `npm ci`
+and `npm run build` at the repository root, then use
+`node packages/cli/dist/bin.js` in place of `npx beatapi`. With a global
+installation, use `beatapi doctor` and the other short commands below.
 
-[API docs](https://beatapi.io/docs) ·
-[Create an API key](https://beatapi.io/dashboard/apikeys) ·
-[CLI on npm](https://www.npmjs.com/package/beatapi) ·
-[SDK on npm](https://www.npmjs.com/package/beatapi-client)
+## Set up your agent
+
+`init` detects existing configuration directories and adds
+`skills/beatapi/SKILL.md` under each one. If none exist, it uses `~/.agents`.
+To select a host explicitly, run one line from this table.
+
+| Host | Command | Configuration directory |
+| --- | --- | --- |
+| Claude Code | `npx beatapi init --host claude` | `~/.claude` |
+| Cursor | `npx beatapi init --host cursor` | `~/.cursor` |
+| Codex | `npx beatapi init --host codex` | `~/.codex` |
+| OpenCode | `npx beatapi init --host opencode` | `~/.config/opencode` |
+| Hermes | `npx beatapi init --host hermes` | `~/.hermes` |
+| Shared skills | `npx beatapi init --host agents` | `~/.agents` |
+
+Preview multiple targets or install the bundled skill in all six locations.
+
+```sh
+beatapi init --host claude,cursor --host codex --dry-run --skip-auth --json
+beatapi init --all --skill-source bundled
+```
+
+The default `--skill-source remote` falls back to the bundled skill if the
+official file is unavailable or invalid. Dry runs skip fetching and writing.
+Existing files stay intact. A conflicting file or symlink returns a nonzero
+exit code. Set `BEATAPI_INIT_HOME` to redirect skill paths for testing.
+`--skip-auth` skips credential lookup during setup.
+
+Reload the agent and run `beatapi doctor`. It reports Node and CLI versions,
+checks anonymous discovery and the official skill, and lists local installs.
+Missing skills and missing credentials are informational. With a key,
+doctor also checks `/v1/usage` and reports the balance. Failed network,
+runtime or credential checks return a nonzero exit code.
+
+## Save media without printing file contents
+
+Already have a direct HTTPS link? Replace `MEDIA_URL` and match the extension
+to the file. The command prints the absolute path, bytes and Content-Type.
+
+```sh
+beatapi download "MEDIA_URL" --out ./outputs/clip.mp4 --json
+```
+
+Downloads reject redirects and check the file signature for common images,
+video and audio. Standalone downloads also accept valid JSON up to 16 MiB.
+Use `--force` to replace a file after validation. Keep signed URLs private.
+
+For a new generation, inspect a real `REFERENCE`, prepare `input.json` and
+run `beatapi auth login` first. Starts may incur charges. Choose the command
+that matches your current step.
+
+```sh
+# Start once. Synchronous media is saved immediately.
+beatapi capabilities run REFERENCE --file input.json --download-dir ./outputs
+# For queued work, use the returned task ID.
+beatapi capabilities status REFERENCE TASK_ID --wait --download-dir ./outputs
+# For a stored result, use its request ID.
+beatapi capabilities result REFERENCE REQUEST_ID --download-dir ./outputs --output result.json
+```
+
+`--download-dir` creates unique files for returned media links such as
+`output.url` and `output.media[].url`. Stdout contains a compact JSON summary
+with available IDs, status, `downloads` and `errors`. An empty `downloads` array
+means no files were saved. Add `--output` to keep the full response in a new
+JSON file. On download failure, reuse the task or request ID. Without
+`--download-dir`, capability commands print their original JSON.
+
+[API documentation](https://beatapi.io/docs) · [Official skill](https://beatapi.io/SKILL.md)
+
+[CLI on npm](https://www.npmjs.com/package/beatapi) · [SDK on npm](https://www.npmjs.com/package/beatapi-client)
 
 ## Try capability discovery
 
@@ -33,8 +101,8 @@ beatapi capabilities inspect REFERENCE
 ```
 
 `REFERENCE` is a placeholder for an actual Search result. Search and Inspect
-are anonymous. When you are ready to execute, create an API key in the
-[dashboard](https://beatapi.io/dashboard/apikeys) and run `beatapi auth login`.
+are anonymous. For execution, create a key in the BeatAPI dashboard and run
+`beatapi auth login`. See the [API docs](https://beatapi.io/docs).
 Execution requires a funded account where applicable. Results go to stdout as
 JSON; progress and errors go to stderr.
 
@@ -50,7 +118,7 @@ execution; see the [capability guide](docs/capabilities.md).
 | CLI | Terminal use, shell automation, and agents that run commands | `npm install --global beatapi` |
 | JavaScript / TypeScript SDK | Integrating BeatAPI into an application | `npm install beatapi-client` |
 | REST API | Direct HTTP requests from any language | [API docs](https://beatapi.io/docs) |
-| MCP | Tool access from a compatible agent host | [MCP / capability docs](https://beatapi.io/docs/capabilities) |
+| MCP | Tool access from a compatible agent host | [MCP / capability docs](https://beatapi.io/docs) |
 
 MCP is a separate BeatAPI transport; this repository supplies the CLI and SDK.
 
@@ -62,7 +130,8 @@ The repository contains two independently publishable npm packages:
 
 Both packages are generated and tested against the reviewed OpenAPI snapshot in
 [`contract/beatapi.openapi.yaml`](./contract/beatapi.openapi.yaml). The lock file
-records the exact source commit and SHA-256 digest.
+records the exact source commit, the documentation URL update and SHA-256
+digests for both snapshots.
 
 ## Where this repository fits
 
@@ -85,10 +154,9 @@ beatapi auth login
 `auth login` reads the API key through hidden terminal input, validates it with
 `GET /v1/usage`, and saves it in the operating system credential manager.
 
-For CI, containers, or short-lived shells:
+For CI or containers, inject `BEATAPI_API_KEY` from a secret manager.
 
 ```bash
-export BEATAPI_API_KEY="sk_your_key"
 beatapi auth status
 ```
 
@@ -121,12 +189,15 @@ beatapi music-video create --file music-video.json
 beatapi tasks wait task_123 --interval 7000
 ```
 
-Command results are formatted JSON on stdout. Polling progress and errors use
+Task results are formatted JSON on stdout. Polling progress and errors use
 stderr, so output can be piped to `jq`, saved, or consumed by automation.
 
 ## Command reference
 
 ```text
+beatapi init [--all | --host HOST] [--skill-source remote|bundled] [--skip-auth] [--dry-run] [--json]
+beatapi doctor [--json]
+beatapi download URL --out PATH [--force] [--json]
 beatapi auth login
 beatapi auth status
 beatapi auth logout
@@ -220,7 +291,7 @@ routes even when a convenience method is not provided.
 Create Realtime sessions only on a trusted server. The returned `client_secret`
 is short lived and may be handed to the browser SDK; never expose the long-lived
 `sk_` API key to browser code. The browser SDK owns camera access, WebRTC, and
-media rendering. See the [Realtime Video guide](https://beatapi.io/docs/realtime-api).
+media rendering. See the [Realtime Video guide](https://beatapi.io/docs).
 
 Retries are bounded and opt-in through method retry options. Task waiting uses
 bounded retries for transient network and retryable server failures. The client
@@ -279,10 +350,10 @@ Release steps and ownership prerequisites are documented in
 MIT
 
 <p align="center">
-  Built by <a href="https://beatapi.io/"><strong>BeatAPI</strong></a> — professional capability layer for any agent.
+  Built by <a href="https://beatapi.io/docs"><strong>BeatAPI</strong></a> — professional capability layer for any agent.
 </p>
 
-## Current capability and Web interfaces (0.4.0)
+## Capability and Web interfaces
 
 Discover current models at runtime. Search and Inspect are anonymous; executing
 work requires your existing BeatAPI key. New model IDs do not require a CLI release.

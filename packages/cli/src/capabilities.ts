@@ -5,6 +5,7 @@ import {
   type CapabilityKind,
   type CapabilityView,
 } from "beatapi-client";
+import { downloadOutputs } from "./download.js";
 
 export type CapabilityClient = Pick<
   BeatAPIClient,
@@ -19,6 +20,7 @@ export async function runCapabilities(
   client: CapabilityClient,
   stdout: (s: string) => void,
   stderr: (s: string) => void,
+  request: typeof fetch = fetch,
 ): Promise<number> {
   const [action, ...rest] = args;
   const allowed: Record<string, string[]> = {
@@ -34,6 +36,7 @@ export async function runCapabilities(
     ],
     inspect: ["--output"],
     run: [
+      "--download-dir",
       "--file",
       "--idempotency-key",
       "--view",
@@ -41,8 +44,9 @@ export async function runCapabilities(
       "--fields",
       "--output",
     ],
-    result: ["--view", "--max-items", "--fields", "--output"],
+    result: ["--download-dir", "--view", "--max-items", "--fields", "--output"],
     status: [
+      "--download-dir",
       "--wait",
       "--interval",
       "--attempts",
@@ -80,10 +84,23 @@ export async function runCapabilities(
       "Expected " + expected + " positional argument(s) for " + action + ".",
     );
   const emit = async (value: unknown) => {
-    const text = JSON.stringify(value, null, 2) + "\n";
+    const dir = flags.get("--download-dir");
+    const summary = dir
+      ? await downloadOutputs(value as Record<string, unknown>, dir, request)
+      : undefined;
     const path = flags.get("--output");
+    const text = JSON.stringify(summary ?? value, null, 2) + "\n";
     stdout(text);
-    if (path) await writeFile(path, text, { flag: "wx", mode: 0o600 });
+    if (path)
+      await writeFile(
+        path,
+        summary ? JSON.stringify(value, null, 2) + "\n" : text,
+        { flag: "wx", mode: 0o600 },
+      );
+    if (summary?.errors.length)
+      throw Error(
+        "Some downloads failed. Use the original task or request ID to retry.",
+      );
   };
   if (action === "search") {
     const kind = flags.get("--kind");

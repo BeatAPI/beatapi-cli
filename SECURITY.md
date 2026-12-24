@@ -5,7 +5,7 @@ reports, logs, shell transcripts, fixtures, or screenshots.
 
 Use GitHub's private vulnerability reporting feature for security reports. If a
 credential may have been exposed, revoke it immediately in the
-[BeatAPI dashboard](https://beatapi.io/dashboard/apikeys).
+BeatAPI dashboard. See the [API docs](https://beatapi.io/docs).
 
 The latest minor release is the supported release line.
 

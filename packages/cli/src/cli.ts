@@ -22,6 +22,8 @@ import {
 } from "./credentials.js";
 import { promptSecret as defaultPromptSecret } from "./prompt.js";
 import { persistWebhookSecret } from "./webhook-secrets.js";
+import { runDownload } from "./download.js";
+import { doctor, init } from "./agents.js";
 import { runCapabilities, type CapabilityClient } from "./capabilities.js";
 
 export const VERSION = "0.4.0";
@@ -29,6 +31,9 @@ export const VERSION = "0.4.0";
 const HELP = `BeatAPI CLI ${VERSION}
 
 Usage:
+  beatapi init [--all | --host <claude|cursor|codex|opencode|hermes|agents>] [--skill-source remote|bundled] [--dry-run] [--skip-auth] [--json]
+  beatapi doctor [--json]
+  beatapi download <https-url> --out <path> [--force] [--json]
   beatapi capabilities search [--query <text>] [--kind <model|data|workflow>] [--platform <name>] [--limit <1-50>] [--cursor <cursor>]
   beatapi capabilities result <reference> <request-id> [--fields <json-array>]
   beatapi images|videos|effects create --file <input.json> [--idempotency-key <key>]
@@ -38,6 +43,7 @@ Usage:
   beatapi capabilities status <reference> <task-id> [--wait] [--interval <ms>] [--attempts <count>]
   Search accepts --view compact|full and --group-by function.
   Run/status/result accept --view full|preview, --max-items 1-50 and --fields <json-array>.
+  Run/status/result accept --download-dir <dir> for local media and a compact JSON summary.
   All capabilities commands accept --output <new-file.json> (never overwrites).
   beatapi auth login|status|logout
   beatapi workflows list
@@ -65,6 +71,7 @@ Authentication:
 
 Environment:
   BEATAPI_API_KEY   Overrides the saved credential
+  BEATAPI_INIT_HOME  Override the home directory for init and doctor skill paths
   BEATAPI_BASE_URL  Optional API origin; defaults to https://api.beatapi.io
 `;
 
@@ -130,6 +137,7 @@ interface ClientLike
 }
 
 export interface RunOptions {
+  fetch?: typeof fetch;
   stdout?: Writable;
   stderr?: Writable;
   env?: Record<string, string | undefined>;
@@ -239,9 +247,11 @@ function requireIdentifier(value: string | undefined, label: string): string {
 function defaultCreateClient(
   apiKey: string | undefined,
   env: Record<string, string | undefined>,
+  request?: typeof fetch,
 ): ClientLike {
   return new BeatAPIClient({
     apiKey,
+    fetch: request,
     baseUrl: env.BEATAPI_BASE_URL,
     allowInsecureLocalhost: env.BEATAPI_ALLOW_INSECURE_LOCALHOST === "1",
     trustCustomBaseUrl: env.BEATAPI_TRUST_CUSTOM_BASE_URL === "1",
@@ -258,7 +268,8 @@ export async function run(
   const env = options.env ?? process.env;
   const store = options.credentialStore ?? createCredentialStore();
   const createClient =
-    options.createClient ?? ((apiKey) => defaultCreateClient(apiKey, env));
+    options.createClient ??
+    ((apiKey) => defaultCreateClient(apiKey, env, options.fetch));
   const promptSecret = options.promptSecret ?? defaultPromptSecret;
 
   if (args.length === 0 || args.includes("--help") || args.includes("-h")) {
@@ -271,6 +282,31 @@ export async function run(
   }
 
   const [resource, action, firstIdentifier, secondIdentifier] = args;
+  const credential = async () =>
+    options.apiKey?.trim()
+      ? { apiKey: options.apiKey.trim(), source: "explicit" as const }
+      : resolveApiKey({ env, store });
+
+  if (resource === "download")
+    return runDownload(args.slice(1), options.fetch ?? fetch, stdout);
+  if (resource === "init" || resource === "doctor") {
+    const request = options.fetch ?? fetch;
+    const command = resource === "init" ? init : doctor;
+    return command(args.slice(1), {
+      home: env.BEATAPI_INIT_HOME,
+      version: VERSION,
+      request,
+      credential,
+      stdout,
+      client:
+        options.createClient ??
+        ((key) =>
+          defaultCreateClient(key, env, (url, init) =>
+            request(url, { ...init, signal: AbortSignal.timeout(10000) }),
+          )),
+    });
+  }
+
   if (
     resource === "capabilities" &&
     (action === "search" || action === "inspect")
@@ -309,9 +345,7 @@ export async function run(
     return 0;
   }
 
-  const resolved = options.apiKey?.trim()
-    ? { apiKey: options.apiKey.trim(), source: "explicit" as const }
-    : await resolveApiKey({ env, store });
+  const resolved = await credential();
 
   if (resource === "auth" && action === "status") {
     if (!resolved) {
@@ -336,6 +370,7 @@ export async function run(
       client as CapabilityClient,
       stdout,
       stderr,
+      options.fetch,
     );
   if (resource === "web") {
     const methods = {

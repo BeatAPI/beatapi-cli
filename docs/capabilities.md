@@ -60,7 +60,7 @@ supported. CLI key storage does not configure an unrelated MCP host's credential
 ## Contract ownership
 
 This additive capability surface follows the gateway's public three-tool manifest
-at https://beatapi.io/capabilities-mcp-tools.json and observed REST envelopes.
+and observed REST envelopes. See the [API docs](https://beatapi.io/docs).
 The generated OpenAPI snapshot now includes capability, Social Data, and
 onboarding routes. Public capability projections keep incomplete schema fields
 optional; they do not claim every gateway entry provides a complete input or
@@ -73,10 +73,8 @@ Search/Inspect; a real paid example needs its own recorded result and authorizat
 
 ### Current catalog behavior
 
-As verified on 2026-09-22, production Search returned 60 Model capabilities,
-1,000+ Data actions, and three Workflows when fully paginated. This is a dated
-observation, not a package constant or availability promise. Search again for
-every user task and choose only a current returned reference.
+Search for each new task and choose a current returned reference. The catalog
+can change independently of the installed CLI version.
 
 ## Current capability and Web interfaces (0.4.0)
 
