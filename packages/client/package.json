@@ -1,6 +1,6 @@
 {
   "name": "beatapi-client",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Official BeatAPI TypeScript SDK for image and video generation, social data and web search APIs, with model discovery and task polling.",
   "type": "module",
   "main": "./dist/index.js",
