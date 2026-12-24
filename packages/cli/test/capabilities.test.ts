@@ -221,3 +221,86 @@ test("specialized image/video/Effect commands work for the plugin keychain bridg
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test("short flags are literal query and shot prompt values, while help stays available", async () => {
+  const seen: unknown[] = [];
+  let output = "";
+  const options = {
+    apiKey: "fixture",
+    stdout: (text: string) => (output += text),
+    fetch: async (_: unknown, init?: RequestInit) => {
+      seen.push(JSON.parse(String(init?.body)));
+      return Response.json({ data: {} });
+    },
+  };
+  for (const value of ["-v", "-h"]) {
+    await run(["capabilities", "search", "--query", value], options);
+    await run(
+      ["music-video", "shots", "edit", "task", "shot", "--prompt", value],
+      options,
+    );
+  }
+  await run(["capabilities", "search", "--cursor", "-page"], options);
+  assert.deepEqual(seen, [
+    { query: "-v" },
+    { prompt: "-v" },
+    { query: "-h" },
+    { prompt: "-h" },
+    { cursor: "-page" },
+  ]);
+  await run(["capabilities", "run", "--help"], options);
+  assert.match(output, /Usage:/);
+  assert.equal(seen.length, 5);
+});
+
+test("reject invalid flags and non-object inputs before sending any request", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "beatapi-parse-"));
+  try {
+    const file = join(dir, "array.json");
+    await writeFile(file, "[]");
+    let calls = 0;
+    const options = {
+      apiKey: "fixture",
+      stdout: () => {},
+      stderr: () => {},
+      fetch: async () => {
+        calls++;
+        return Response.json({ data: {} });
+      },
+    };
+    for (const args of [
+      ["capabilities", "search", "--limit", "1", "--limit", "2"],
+      ["capabilities", "status", "model:test", "id", "--wait", "--wait"],
+      ["capabilities", "inspect", "model:test", "--download-dir", dir],
+      ["capabilities", "run", "model:test", "--json", file],
+      ["capabilities", "search", "--query", ""],
+      ["web", "search", "--json", file],
+      ["web", "search", "--file", file],
+      ["capabilities", "run", "model:test", "--file", file],
+      ["images", "create", "--json", file],
+    ])
+      await assert.rejects(run(args, options));
+    assert.equal(calls, 0);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("legacy media --json PATH is still an input alias", async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), "beatapi-legacy-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const file = join(dir, "image.json");
+  const input = { model: "fixture", prompt: "image" };
+  await writeFile(file, JSON.stringify(input));
+  let body: unknown;
+  const code = await run(["images", "create", "--json", file], {
+    apiKey: "fixture",
+    stdout: () => {},
+    fetch: async (_, init) => {
+      body = JSON.parse(String(init?.body));
+      return Response.json({ data: { status: "queued" } });
+    },
+  });
+  assert.equal(code, 0);
+  assert.deepEqual(body, input);
+});

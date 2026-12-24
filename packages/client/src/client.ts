@@ -105,7 +105,8 @@ interface ErrorEnvelope {
   };
 }
 
-const ACTIONABLE_OR_TERMINAL_STATUSES = new Set<BeatAPITaskStatus>([
+export const PENDING_STATUSES: ReadonlySet<string> = new Set(["queued", "processing"]);
+export const ACTIONABLE_OR_TERMINAL_STATUSES: ReadonlySet<string> = new Set([
   "storyboard_ready",
   "requires_action",
   "succeeded",
@@ -113,6 +114,14 @@ const ACTIONABLE_OR_TERMINAL_STATUSES = new Set<BeatAPITaskStatus>([
 ]);
 
 const RETRYABLE_STATUS_CODES = new Set([429, 500, 502, 503, 504]);
+
+function idempotencyHeader(key: string | undefined, required = false) {
+  if (key === undefined && !required) return undefined;
+  if (!key?.trim()) throw new TypeError("idempotencyKey must not be empty.");
+  if (key.length > 255 || /[\r\n]/.test(key))
+    throw new TypeError("idempotencyKey must contain 1-255 characters without newlines.");
+  return { "idempotency-key": key.trim() };
+}
 
 function validatedBaseUrl(
   value: string,
@@ -272,6 +281,12 @@ export class BeatAPIClient {
     assertPositiveInteger(baseDelayMs, "retry.baseDelayMs");
     assertPositiveInteger(maxDelayMs, "retry.maxDelayMs");
 
+    const retryDelay = (attempt: number, seconds?: number) => {
+      if (seconds !== undefined) return seconds * 1000;
+      const delay = Math.min(maxDelayMs, baseDelayMs * 2 ** (attempt - 1));
+      return Math.round(delay * (1 + this.random() * 0.2));
+    };
+
     const headers = new Headers({ accept: "application/json" });
     if (this.clientDialect) headers.set("x-beat-client", this.clientDialect);
     if (authenticated) headers.set("authorization", `Bearer ${this.apiKey}`);
@@ -316,18 +331,7 @@ export class BeatAPIClient {
           throw error;
         }
 
-        const serverDelay =
-          error.retryAfterSeconds === undefined
-            ? undefined
-            : error.retryAfterSeconds * 1_000;
-        const exponentialDelay = Math.min(
-          maxDelayMs,
-          baseDelayMs * 2 ** (attempt - 1),
-        );
-        const delay =
-          serverDelay ??
-          Math.round(exponentialDelay * (1 + this.random() * 0.2));
-        await this.sleep(delay);
+        await this.sleep(retryDelay(attempt, error.retryAfterSeconds));
       } catch (error) {
         if (error instanceof BeatAPIError) throw error;
         if (attempt >= maxAttempts) {
@@ -336,13 +340,7 @@ export class BeatAPIClient {
             cause: error,
           });
         }
-        const exponentialDelay = Math.min(
-          maxDelayMs,
-          baseDelayMs * 2 ** (attempt - 1),
-        );
-        await this.sleep(
-          Math.round(exponentialDelay * (1 + this.random() * 0.2)),
-        );
+        await this.sleep(retryDelay(attempt));
       }
     }
 
@@ -388,14 +386,6 @@ export class BeatAPIClient {
     assertCapabilityReference(reference);
     if (!input || typeof input !== "object" || Array.isArray(input))
       throw new TypeError("input must be a JSON object.");
-    if (
-      !options.idempotencyKey.trim() ||
-      options.idempotencyKey.length > 255 ||
-      /[\r\n]/.test(options.idempotencyKey)
-    )
-      throw new TypeError(
-        "idempotencyKey must contain 1-255 characters without newlines.",
-      );
     const { idempotencyKey, retry, ...view } = options;
     return this.capabilityRequest(
       {
@@ -406,7 +396,7 @@ export class BeatAPIClient {
         ...view,
       },
       {
-        headers: { "idempotency-key": idempotencyKey },
+        headers: idempotencyHeader(options.idempotencyKey, true),
         ...(reference === "data:web.research" ? {} : { retry }),
         timeoutMs: 95_000,
       },
@@ -544,9 +534,7 @@ export class BeatAPIClient {
     return this.request("/v1/images/tasks", {
       method: "POST",
       body: input,
-      ...(options.idempotencyKey
-        ? { headers: { "idempotency-key": options.idempotencyKey } }
-        : {}),
+      headers: idempotencyHeader(options.idempotencyKey),
     });
   }
 
@@ -557,9 +545,7 @@ export class BeatAPIClient {
     return this.request("/v1/videos/tasks", {
       method: "POST",
       body: input,
-      ...(options.idempotencyKey
-        ? { headers: { "idempotency-key": options.idempotencyKey } }
-        : {}),
+      headers: idempotencyHeader(options.idempotencyKey),
     });
   }
 
@@ -586,14 +572,10 @@ export class BeatAPIClient {
     input: CreateEffectTaskInput,
     options: { idempotencyKey: string },
   ): Promise<BeatAPITask> {
-    const idempotencyKey = options.idempotencyKey.trim();
-    if (!idempotencyKey) {
-      throw new TypeError("idempotencyKey must not be empty.");
-    }
     return this.request("/v1/effects/tasks", {
       method: "POST",
       body: input,
-      headers: { "idempotency-key": idempotencyKey },
+      headers: idempotencyHeader(options.idempotencyKey, true),
     });
   }
 
@@ -609,13 +591,10 @@ export class BeatAPIClient {
     input: VideoAnalysisTaskInput,
     options: { idempotencyKey?: string } = {},
   ): Promise<BeatAPITask> {
-    const idempotencyKey = options.idempotencyKey?.trim();
     return this.request("/v1/video-analysis/tasks", {
       method: "POST",
       body: input,
-      ...(idempotencyKey
-        ? { headers: { "idempotency-key": idempotencyKey } }
-        : {}),
+      headers: idempotencyHeader(options.idempotencyKey),
     });
   }
 
@@ -629,14 +608,10 @@ export class BeatAPIClient {
     input: CreateRealtimeSessionInput,
     options: { idempotencyKey: string },
   ): Promise<BeatAPIRealtimeSession> {
-    const idempotencyKey = options.idempotencyKey.trim();
-    if (!idempotencyKey) {
-      throw new TypeError("idempotencyKey must not be empty.");
-    }
     return this.request("/v1/realtime/sessions", {
       method: "POST",
       body: input,
-      headers: { "idempotency-key": idempotencyKey },
+      headers: idempotencyHeader(options.idempotencyKey, true),
     });
   }
 

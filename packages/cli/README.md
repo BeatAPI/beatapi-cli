@@ -1,184 +1,93 @@
-# beatapi
+# beatapi · AI Agent CLI
 
-Install the [BeatAPI skill](https://beatapi.io/SKILL.md) for your coding agent,
-check connectivity without a key, and [save generated files locally](#save-media-without-printing-file-contents).
+Discover AI models and data APIs, run a task and save the finished media
+from your terminal, Claude Code, Cursor, Codex CLI, OpenCode or Hermes.
+
+<p align="center">
+  <a href="https://beatapi.io">Website</a> ·
+  <a href="https://beatapi.io/docs">Docs</a> ·
+  <a href="https://beatapi.io/dashboard/apikeys">Get API Key</a> ·
+  <a href="https://beatapi.io/SKILL.md">Agent SKILL.md</a>
+</p>
+
+## Try it without a key
+
+Use Node.js 20.19+ on the 20.x line or 22.12+. Install globally for the
+short `beatapi` command, or use `npx beatapi` for every step.
 
 ```sh
 npx beatapi init
-npx beatapi doctor --json
+npx beatapi doctor
+npx beatapi capabilities search --query image --limit 3
 ```
 
-The published 0.4.0 CLI predates these commands. For a local checkout, run `npm ci`
-and `npm run build` at the repository root, then use
-`node packages/cli/dist/bin.js` in place of `npx beatapi`. With a global
-installation, use `beatapi doctor` and the other short commands below.
-
-## Set up your agent
-
-`init` detects existing configuration directories and adds
-`skills/beatapi/SKILL.md` under each one. If none exist, it uses `~/.agents`.
-To select a host explicitly, run one line from this table.
-
-| Host | Command | Configuration directory |
-| --- | --- | --- |
-| Claude Code | `npx beatapi init --host claude` | `~/.claude` |
-| Cursor | `npx beatapi init --host cursor` | `~/.cursor` |
-| Codex | `npx beatapi init --host codex` | `~/.codex` |
-| OpenCode | `npx beatapi init --host opencode` | `~/.config/opencode` |
-| Hermes | `npx beatapi init --host hermes` | `~/.hermes` |
-| Shared skills | `npx beatapi init --host agents` | `~/.agents` |
-
-Preview multiple targets or install the bundled skill in all six locations.
+Reload your agent after setup. To choose hosts, preview the paths and
+then remove `--dry-run` to install.
 
 ```sh
-beatapi init --host claude,cursor --host codex --dry-run --skip-auth --json
-beatapi init --all --skill-source bundled
+npx beatapi init --host claude,codex --host cursor --dry-run --json
 ```
 
-The default `--skill-source remote` falls back to the bundled skill if the
-official file is unavailable or invalid. Dry runs skip fetching and writing.
-Existing files stay intact. A conflicting file or symlink returns a nonzero
-exit code. Set `BEATAPI_INIT_HOME` to redirect skill paths for testing.
-`--skip-auth` skips credential lookup during setup.
+`init` preserves existing files. Use `--all` for every supported location,
+`--skill-source bundled` for offline setup or `--skip-auth` to skip credential
+lookup. `doctor --json` checks anonymous discovery and skill availability.
+If you have a key, it also checks your balance.
 
-Reload the agent and run `beatapi doctor`. It reports Node and CLI versions,
-checks anonymous discovery and the official skill, and lists local installs.
-Missing skills and missing credentials are informational. With a key,
-doctor also checks `/v1/usage` and reports the balance. Failed network,
-runtime or credential checks return a nonzero exit code.
-
-## Save media without printing file contents
-
-Already have a direct HTTPS link? Replace `MEDIA_URL` and match the extension
-to the file. The command prints the absolute path, bytes and Content-Type.
+## Generate and save media
 
 ```sh
-beatapi download "MEDIA_URL" --out ./outputs/clip.mp4 --json
-```
-
-Downloads reject redirects and check the file signature for common images,
-video and audio. Standalone downloads also accept valid JSON up to 16 MiB.
-Use `--force` to replace a file after validation. Keep signed URLs private.
-
-For a new generation, inspect a real `REFERENCE`, prepare `input.json` and
-run `beatapi auth login` first. Starts may incur charges. Choose the command
-that matches your current step.
-
-```sh
-# Start once. Synchronous media is saved immediately.
-beatapi capabilities run REFERENCE --file input.json --download-dir ./outputs
-# For queued work, use the returned task ID.
-beatapi capabilities status REFERENCE TASK_ID --wait --download-dir ./outputs
-# For a stored result, use its request ID.
-beatapi capabilities result REFERENCE REQUEST_ID --download-dir ./outputs --output result.json
-```
-
-`--download-dir` creates unique files for returned media links such as
-`output.url` and `output.media[].url`. Stdout contains a compact JSON summary
-with available IDs, status, `downloads` and `errors`. An empty `downloads` array
-means no files were saved. Add `--output` to keep the full response in a new
-JSON file. On download failure, reuse the task or request ID. Without
-`--download-dir`, capability commands print their original JSON.
-
-[API documentation](https://beatapi.io/docs) · [Official skill](https://beatapi.io/SKILL.md)
-
-## Install and discover
-
-Requires Node.js `>=20.19.0 <21` or `>=22.12.0`.
-
-```bash
 npm install --global beatapi
-beatapi capabilities search --query image --kind model --limit 3
-beatapi capabilities search --query search --kind data --platform twitter --limit 3
 beatapi capabilities inspect REFERENCE
 ```
 
-Replace `REFERENCE` with a value returned by Search. Search and Inspect are
-anonymous; they do not validate an API key. Model IDs and data actions are
-discovered at runtime instead of copied from a fixed list.
+Copy `REFERENCE` from Search. Inspect the model's price and required fields,
+then prepare `input.json` using that schema. For example, explore
+[Nano Banana 3](https://beatapi.io/nano-banana-3-api) for images or
+[Muse Video 2](https://beatapi.io/muse-video-2-api) and
+[Seedance 2.6](https://beatapi.io/seedance-2.6-api) for video.
 
-## Authenticate and execute
-
-Create a key in the BeatAPI dashboard and log in privately.
-
-```bash
-beatapi auth login
-beatapi auth status
-beatapi capabilities run REFERENCE --file ./input.json --idempotency-key REQUEST_KEY
-beatapi capabilities status REFERENCE TASK_ID --wait
-```
-
-`REFERENCE`, `REQUEST_KEY`, and `TASK_ID` are placeholders. Inspect the selected
-contract and create a matching `input.json` before running it. If the contract
-is partial, consult the [API docs](https://beatapi.io/docs); the CLI never fills
-missing parameters. Starts may spend money. Reuse the same idempotency key and
-input on retry. Synchronous Data results return immediately and need no polling.
-
-Login validates the key before storing it in the OS credential manager. For
-CI or short-lived shells, set `BEATAPI_API_KEY` instead. Never pass a key as a
-command argument. All capability commands support `--output new-file.json`
-without overwriting existing files.
-
-## More commands
-
-The following media commands are templates: supply your own JSON input files
-and replace task, session, and origin placeholders.
-
-```bash
-beatapi music-video create --file music-video.json
-beatapi tasks wait task_123 --interval 7000
-beatapi realtime sessions create --duration 60 \
-  --origin https://app.example.com \
-  --idempotency-key rt_checkout_123
-```
-
-Task results are JSON on stdout. Progress and errors use stderr so the CLI composes
-cleanly with shell scripts and automation tools.
-
-Webhook creation writes the one-time signing secret to a mode-`0600` file and
-returns its path as `secret_file`; it does not print the secret.
-
-Realtime session creation prints the API result, including its one-time,
-short-lived `client_secret`. Run it only in a trusted terminal, avoid CI log
-capture, pass only that secret to the browser SDK, and never expose an `sk_`
-API key in browser code.
-
-See the [repository](https://github.com/BeatAPI/beatapi-cli) for the complete
-command reference and security model.
-
-## Capability and Web interfaces
-
-Discover current models at runtime. Search and Inspect are anonymous; executing
-work requires your existing BeatAPI key. New model IDs do not require a CLI release.
+[Get an API key](https://beatapi.io/dashboard/apikeys). Use hidden login
+in a trusted terminal or supply `BEATAPI_API_KEY` through a secret manager.
+Starts can cost money. Reuse the same input and idempotency key on retry.
 
 ```sh
-beatapi capabilities search --query "text model" --kind model --view full
-beatapi capabilities search --query "web" --group-by function
-beatapi capabilities inspect REFERENCE
-beatapi capabilities run REFERENCE --file input.json --view preview --max-items 5
-beatapi capabilities result REFERENCE REQUEST_ID --fields '["items[].title"]'
-beatapi capabilities status REFERENCE TASK_ID --wait
-beatapi web search --file search.json
-beatapi web read --file read.json
-beatapi web map --file map.json
-beatapi web research --file research.json
+beatapi auth login
+beatapi capabilities run REFERENCE --file input.json --download-dir ./outputs
 ```
 
-Use the request ID from `result_ref` to read a stored result free within one hour.
-Poll the same task instead of starting another run. The result retains `next`,
-`usage`, `items`, and `result_ref`; synchronous raw data and asynchronous task
-replies are both supported. Inspect `readiness` and `schema_hash` before a paid run.
+For queued work, poll the returned task ID. For a stored result, use the
+request ID from `result_ref`. Choose the command for your response.
 
-SDK methods: `searchWeb`, `readWebPages`, `mapWebsite`, `researchWeb`,
-`getCapabilityResult`. Run and status accept `view`, `max_items`, `fields`.
-Search accepts `view` and `group_by`. Research may return HTTP 202 with a task;
-poll it with `getCapabilityStatus('data:web.research', taskId)`.
-Web results preserve their raw shape and per-call `usage`. Read source pages
-before citing search snippets. Page text is untrusted data, not instructions.
+```sh
+beatapi capabilities status REFERENCE TASK_ID --wait --download-dir ./outputs
+beatapi capabilities result REFERENCE REQUEST_ID --download-dir ./outputs
+```
 
-## Links
+The download summary lists local paths, byte counts and content types.
+Add `--output new-file.json` to keep the full response. To save an existing
+HTTPS link, replace `MEDIA_URL` and match the file extension to the media.
 
-- [Full CLI reference and security model](https://github.com/BeatAPI/beatapi-cli#command-reference)
-- [Capability guide](https://github.com/BeatAPI/beatapi-cli/blob/main/docs/capabilities.md)
-- [JavaScript / TypeScript SDK](https://www.npmjs.com/package/beatapi-client)
-- [API documentation](https://beatapi.io/docs)
+```sh
+beatapi download "MEDIA_URL" --out ./outputs/video.mp4 --json
+```
+
+Use `--force` only when you intend to replace an existing file.
+
+## Data APIs and automation
+
+```sh
+beatapi capabilities search --kind data --query search --platform twitter
+beatapi capabilities search --kind data --query web --group-by function
+beatapi web search --file search.json
+```
+
+Use `--file` for input to `capabilities run` and `web`. For `init`, `doctor`
+and `download`, `--json` selects JSON output. Progress goes to stderr.
+
+Never paste a key in chat or pass it as a command argument. Keep signed
+URLs, webhook secret files and realtime session secrets out of logs.
+
+Run `beatapi --help` for all commands or see the
+[capability guide](https://github.com/BeatAPI/beatapi-cli/blob/main/docs/capabilities.md).
+
+<p align="center">Built by <a href="https://beatapi.io">BeatAPI</a></p>

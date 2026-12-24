@@ -1,7 +1,7 @@
 {
   "name": "beatapi-client",
   "version": "0.4.0",
-  "description": "Official JavaScript and TypeScript SDK for BeatAPI model, data, and workflow APIs, with capability discovery and task polling.",
+  "description": "Official BeatAPI TypeScript SDK for image and video generation, social data and web search APIs, with model discovery and task polling.",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -49,7 +49,12 @@
     "social-data",
     "workflow",
     "image-generation",
-    "video-generation"
+    "video-generation",
+    "typescript-sdk",
+    "video-api",
+    "image-api",
+    "social-data-api",
+    "web-search-api"
   ],
   "license": "MIT"
 }

@@ -142,7 +142,12 @@ test("doctor passes with no key, checks anonymous POST and reports installed ski
   const { code, data } = await invoke("doctor");
   assert.equal(code, 0);
   assert.equal(data.cli, VERSION);
-  assert.equal(data.cliMatchesPackage, true);
+  assert.equal(
+    data.cli,
+    JSON.parse(
+      await readFile(new URL("../package.json", import.meta.url), "utf8"),
+    ).version,
+  );
   assert.equal(data.node, process.version);
   assert.equal(data.auth.status, "missing");
   assert.equal(

@@ -14,6 +14,8 @@ import { dirname, extname, join, resolve } from "node:path";
 import { pipeline } from "node:stream/promises";
 import { parseArgs } from "node:util";
 
+import { PENDING_STATUSES } from "beatapi-client";
+
 const types = new Map([
   ["image/png", "png"],
   ["image/jpeg", "jpg"],
@@ -34,6 +36,8 @@ const types = new Map([
   ["audio/webm", "webm"],
   ["application/json", "json"],
 ]);
+
+const extensions = new Set(types.values());
 
 function extension(path: string) {
   const ext = extname(path).slice(1).toLowerCase();
@@ -66,8 +70,12 @@ function validHeader(head: Buffer, ext: string) {
       return starts("\x1a\x45\xdf\xa3");
     case "mov":
       return starts("moov", 4) || starts("mdat", 4) || starts("ftyp", 4);
-    default:
+    case "mp4":
+    case "m4a":
+    case "avif":
       return starts("ftyp", 4);
+    default:
+      return false;
   }
 }
 
@@ -137,7 +145,7 @@ async function download(
       : "");
   if (
     !ext ||
-    !Array.from(types.values()).includes(ext) ||
+    !extensions.has(ext) ||
     ("dir" in target && ext === "json") ||
     ("path" in target &&
       extension(target.path) &&
@@ -250,7 +258,7 @@ export async function downloadOutputs(
   const { id, task_id, request_id, status, result_ref } = result;
   const downloads = [];
   const errors = [];
-  if (!["queued", "processing", "failed"].includes(String(status))) {
+  if (status !== "failed" && !PENDING_STATUSES.has(String(status))) {
     for (const url of mediaUrls(result)) {
       try {
         downloads.push(await download(url, { dir }, request));
