@@ -11,7 +11,7 @@ structured JSON results.
 - Run a request and follow asynchronous tasks to completion.
 - Use the CLI for automation or the TypeScript SDK in your application.
 
-[API docs](https://docs.beatapi.io/) ·
+[API docs](https://beatapi.io/docs) ·
 [Create an API key](https://beatapi.io/dashboard/apikeys) ·
 [CLI on npm](https://www.npmjs.com/package/beatapi) ·
 [SDK on npm](https://www.npmjs.com/package/beatapi-client)
@@ -49,8 +49,8 @@ execution; see the [capability guide](docs/capabilities.md).
 | --- | --- | --- |
 | CLI | Terminal use, shell automation, and agents that run commands | `npm install --global beatapi` |
 | JavaScript / TypeScript SDK | Integrating BeatAPI into an application | `npm install beatapi-client` |
-| REST API | Direct HTTP requests from any language | [API docs](https://docs.beatapi.io/) |
-| MCP | Tool access from a compatible agent host | [MCP / capability docs](https://docs.beatapi.io/capabilities) |
+| REST API | Direct HTTP requests from any language | [API docs](https://beatapi.io/docs) |
+| MCP | Tool access from a compatible agent host | [MCP / capability docs](https://beatapi.io/docs/capabilities) |
 
 MCP is a separate BeatAPI transport; this repository supplies the CLI and SDK.
 
@@ -220,7 +220,7 @@ routes even when a convenience method is not provided.
 Create Realtime sessions only on a trusted server. The returned `client_secret`
 is short lived and may be handed to the browser SDK; never expose the long-lived
 `sk_` API key to browser code. The browser SDK owns camera access, WebRTC, and
-media rendering. See the [Realtime Video guide](https://docs.beatapi.io/realtime-video).
+media rendering. See the [Realtime Video guide](https://beatapi.io/docs/realtime-api).
 
 Retries are bounded and opt-in through method retry options. Task waiting uses
 bounded retries for transient network and retryable server failures. The client

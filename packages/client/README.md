@@ -45,7 +45,7 @@ key in browser code.
 | `searchWeb`, `readWebPages`, `mapWebsite`, `researchWeb` | Call the four Web endpoints directly |
 
 Inspect before constructing execution input. Partial contracts require the
-[API docs](https://docs.beatapi.io/). Preserve the same idempotency key and input
+[API docs](https://beatapi.io/docs). Preserve the same idempotency key and input
 on retry. Synchronous data results need no polling; async replies include task
 and next-step information. See the
 [capability guide](https://github.com/BeatAPI/beatapi-cli/blob/main/docs/capabilities.md).
@@ -96,5 +96,5 @@ security guidance, and contract verification.
 capabilities, poll the returned task with `getCapabilityStatus` instead.
 
 [CLI on npm](https://www.npmjs.com/package/beatapi) ·
-[API docs](https://docs.beatapi.io/) ·
+[API docs](https://beatapi.io/docs) ·
 [Repository](https://github.com/BeatAPI/beatapi-cli)

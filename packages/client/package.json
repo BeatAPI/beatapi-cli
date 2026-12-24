@@ -36,7 +36,7 @@
   "bugs": {
     "url": "https://github.com/BeatAPI/beatapi-cli/issues"
   },
-  "homepage": "https://docs.beatapi.io/",
+  "homepage": "https://beatapi.io/docs",
   "keywords": [
     "beatapi",
     "sdk",
