@@ -7,6 +7,8 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-25
+
 ### Added
 
 - `npx beatapi init` installs the [official skill](https://beatapi.io/SKILL.md)
@@ -16,6 +18,12 @@ and this project uses [Semantic Versioning](https://semver.org/).
 - `beatapi download URL --out PATH` streams and validates HTTPS media or JSON.
   Capability run, status and result accept `--download-dir` to save media and
   print a compact summary. Existing commands retain their default output.
+
+### Fixed
+
+- Preserve `-h` and `-v` as query and prompt values.
+- Validate idempotency keys consistently across SDK writes, rejecting blank
+  keys, line breaks and keys longer than 255 characters before sending a request.
 
 ## [0.4.0] - 2026-10-22
 
@@ -86,7 +94,8 @@ and this project uses [Semantic Versioning](https://semver.org/).
 - Structured errors, request IDs, bounded retries, CI, package checks, and npm
   release automation.
 
-[Unreleased]: https://github.com/BeatAPI/beatapi-cli/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/BeatAPI/beatapi-cli/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/BeatAPI/beatapi-cli/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/BeatAPI/beatapi-cli/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/BeatAPI/beatapi-cli/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/BeatAPI/beatapi-cli/compare/v0.1.1...v0.2.0

@@ -183,8 +183,8 @@ for task polling, retries, stored results and Web operations.
 
 ## Development
 
-The published 0.4.0 CLI predates `init`, `doctor` and direct downloads.
-To try this checkout before release, build from the repository root.
+Use CLI 0.5.0 or later for `init`, `doctor` and direct downloads.
+To try a local checkout, build from the repository root.
 
 ```sh
 npm ci

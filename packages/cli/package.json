@@ -1,6 +1,6 @@
 {
   "name": "beatapi",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "BeatAPI is an AI Agent CLI for Claude Code, Cursor and Codex CLI. Run video, image, social data and web search APIs and save media locally.",
   "type": "module",
   "bin": {
@@ -19,7 +19,7 @@
     "test": "tsx --test test/*.test.ts"
   },
   "dependencies": {
-    "beatapi-client": "0.4.0",
+    "beatapi-client": "0.5.0",
     "cross-keychain": "1.1.0"
   },
   "engines": {
