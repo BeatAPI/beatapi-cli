@@ -1,7 +1,7 @@
 {
   "name": "beatapi",
   "version": "0.4.0",
-  "description": "Official BeatAPI CLI to discover and run AI models, data APIs, and workflows from your terminal or AI agent.",
+  "description": "BeatAPI is an AI Agent CLI for Claude Code, Cursor and Codex CLI. Run video, image, social data and web search APIs and save media locally.",
   "type": "module",
   "bin": {
     "beatapi": "dist/bin.js"
@@ -50,7 +50,18 @@
     "automation",
     "image-generation",
     "video-generation",
-    "typescript"
+    "typescript",
+    "ai-agent-cli",
+    "claude-code",
+    "cursor",
+    "codex-cli",
+    "opencode",
+    "hermes",
+    "ai-model-api",
+    "video-api",
+    "image-api",
+    "social-data-api",
+    "web-search-api"
   ],
   "license": "MIT"
 }

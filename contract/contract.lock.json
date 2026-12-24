@@ -2,5 +2,7 @@
   "source": "https://github.com/BeatAPI/beatapi-examples",
   "ref": "82af055182f9a9848f2e405395b96f3f67c79b6c",
   "openapiVersion": "1.0.0-launch",
+  "sourceSha256": "520937b0c2c3e3671a2c5d4ba0a2c0e822343f98599474a6e6e4fe545a5889d8",
+  "localChanges": "Documentation URLs normalized to https://beatapi.io/docs in f820cc8.",
   "sha256": "52127b0f186590535229738e6f435e27c46c6d22fce276e81d5198532a51a411"
 }

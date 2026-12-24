@@ -1,4 +1,4 @@
-# Unified capabilities (0.4.0)
+# Unified capabilities
 
 Search, Inspect, Run, and status were introduced in CLI/SDK 0.3.0. Version 0.4.0
 adds current result views, stored-result retrieval, and direct Web commands.
@@ -50,6 +50,7 @@ Discovery/status/result use a 35-second timeout; starts allow 95 seconds. Redire
 Read-only status requests may retry transient errors up to three attempts.
 
 All capability commands emit JSON to stdout and accept `--output new-file.json`.
+With `--download-dir`, stdout shows a compact summary and the file keeps the original response.
 Output files use mode 0600 and are never overwritten. JSON is also emitted to
 stdout before saving; if saving fails, retain that result, do not restart a task.
 Progress/warnings go to stderr. Unknown/duplicate options are rejected.
@@ -57,10 +58,44 @@ Progress/warnings go to stderr. Unknown/duplicate options are rejected.
 Existing auth, files upload, workflow, tasks, webhook and realtime commands remain
 supported. CLI key storage does not configure an unrelated MCP host's credentials.
 
+## Agent installation
+
+`beatapi init` looks for `.claude`, `.cursor`, `.codex`, `.config/opencode`,
+`.hermes` and `.agents` under the home directory. It uses `.agents` if none
+exist. Each install targets `skills/beatapi/SKILL.md`. Set `BEATAPI_INIT_HOME`
+to redirect these paths for both `init` and `doctor` during tests.
+
+The default remote source is [SKILL.md](https://beatapi.io/SKILL.md).
+If fetching or validation fails, the CLI uses the bundled version.
+`--dry-run` skips fetching and writing. Add `--skip-auth` to avoid credential
+lookup. Existing skills remain intact. Conflicting files and symlinks return
+a nonzero exit code. `doctor` treats missing local skills and credentials as
+informational. It checks usage when credentials are present.
+
+## Download behavior
+
+`run`, `status` and `result` accept `--download-dir DIR`. Only known media fields
+are followed, including `output.url`, `output.media[].url` and `output.r2_url`.
+Repeated URLs are fetched once per response. If some downloads fail, the
+summary retains successful paths and errors, and the command exits nonzero.
+Resume by task or request ID instead of repeating a paid start.
+
+Downloads require direct HTTPS URLs without embedded credentials or redirects.
+The CLI streams to a temporary file, checks content type, length when available
+and media signature, then creates a new file. Standalone `download` also validates
+JSON up to 16 MiB. Only `download --force` can replace a destination.
+
+## JSON flags
+
+`capabilities run` and `web` require `--file`. `--json PATH` is a legacy input alias
+on image, video, effect, music-video and ecommerce-video creation, music-video
+shot edits, and webhook creation and updates. For `init`, `doctor` and `download`,
+`--json` is an output switch.
+
 ## Contract ownership
 
 This additive capability surface follows the gateway's public three-tool manifest
-at https://beatapi.io/capabilities-mcp-tools.json and observed REST envelopes.
+and observed REST envelopes. See the [API docs](https://beatapi.io/docs).
 The generated OpenAPI snapshot now includes capability, Social Data, and
 onboarding routes. Public capability projections keep incomplete schema fields
 optional; they do not claim every gateway entry provides a complete input or
@@ -73,12 +108,10 @@ Search/Inspect; a real paid example needs its own recorded result and authorizat
 
 ### Current catalog behavior
 
-As verified on 2026-09-22, production Search returned 60 Model capabilities,
-1,000+ Data actions, and three Workflows when fully paginated. This is a dated
-observation, not a package constant or availability promise. Search again for
-every user task and choose only a current returned reference.
+Search for each new task and choose a current returned reference. The catalog
+can change independently of the installed CLI version.
 
-## Current capability and Web interfaces (0.4.0)
+## Result views and Web interfaces
 
 Discover current models at runtime. Search and Inspect are anonymous; executing
 work requires your existing BeatAPI key. New model IDs do not require a CLI release.

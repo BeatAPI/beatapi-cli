@@ -145,6 +145,7 @@ test("creates a video-analysis task with an idempotency key", async () => {
       video_url: "https://media.example.com/input.mp4",
       prompt: "Return timestamped scene changes.",
       analysis_depth: "deep",
+      max_output_tokens: 1024,
     },
     { idempotencyKey: "analysis-test" },
   );
@@ -157,9 +158,18 @@ test("creates a video-analysis task with an idempotency key", async () => {
       video_url: "https://media.example.com/input.mp4",
       prompt: "Return timestamped scene changes.",
       analysis_depth: "deep",
+      max_output_tokens: 1024,
     },
   });
 });
+
+const imageInput = {
+  model: "nano-banana-2", prompt: "Still", aspect_ratio: "auto", resolution: "1K", output_format: "png",
+} as const;
+const videoInput = {
+  model: "seedance-2.5", prompt: "Motion", duration: 5, aspect_ratio: "16:9",
+  resolution: "720p", generate_audio: false, seed: 1,
+} as const;
 
 test("discovers generation models and creates image and video tasks", async () => {
   const requests: Array<{ method: string; path: string; authorization: string | null }> = [];
@@ -193,8 +203,8 @@ test("discovers generation models and creates image and video tasks", async () =
   });
 
   const models = await client.listGenerationModels();
-  await client.createImageTask({ model: "nano-banana-2", prompt: "Still" });
-  await client.createVideoTask({ model: "seedance-2.5", prompt: "Motion" });
+  await client.createImageTask(imageInput);
+  await client.createVideoTask(videoInput);
 
   assert.equal(models[0]?.id, "nano-banana-2");
   assert.deepEqual(requests, [
@@ -418,7 +428,10 @@ test("exposes the complete launch workflow methods", async () => {
     },
   });
 
-  await client.createMusicVideoTask({ images: [], audio_url: "" });
+  await client.createMusicVideoTask({
+    mv_tier: "standard", images: ["https://example.com/still.png"], audio_url: "https://example.com/input.mp3",
+    quality: "standard", resolution: "720p", lip_sync: false, add_subtitle: false, compose_mode: "auto",
+  });
   await client.editMusicVideoShot("task", "shot", { prompt: "new" });
   await client.getMusicVideoShotMedia("task", "shot");
   await client.composeMusicVideoTask("task", { shot_ids: ["shot"] });
@@ -540,4 +553,46 @@ test("rejects a missing realtime idempotency key before making a request", async
     /idempotencyKey must not be empty/,
   );
   assert.equal(requests, 0);
+});
+
+test("all idempotent writes reject multiline, overlong and blank keys before fetch", () => {
+  let calls = 0;
+  const client = new BeatAPIClient({
+    apiKey: "fixture",
+    fetch: async () => {
+      calls++;
+      return Response.json({ data: {} });
+    },
+  });
+  for (const idempotencyKey of [
+    "bad\rheader",
+    "bad\n",
+    " ".repeat(3),
+    "x".repeat(256),
+  ]) {
+    const options = { idempotencyKey };
+    for (const start of [
+      () => client.runCapability("model:test", {}, options),
+      () => client.createImageTask(imageInput, options),
+      () => client.createVideoTask(videoInput, options),
+      () => client.createEffectTask({ effect_id: "test", images: [] }, options),
+      () =>
+        client.createVideoAnalysisTask(
+          {
+            video_url: "https://example.com/video.mp4",
+            prompt: "describe",
+            analysis_depth: "standard",
+            max_output_tokens: 1024,
+          },
+          options,
+        ),
+      () =>
+        client.createRealtimeSession(
+          { max_duration_seconds: 15, allowed_origins: [] },
+          options,
+        ),
+    ])
+      assert.throws(start, /idempotencyKey/);
+  }
+  assert.equal(calls, 0);
 });

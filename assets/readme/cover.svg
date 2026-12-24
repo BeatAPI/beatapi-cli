@@ -1,33 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400" role="img" aria-labelledby="title desc">
-  <title id="title">BeatAPI CLI + SDK</title>
-  <desc id="desc">Route Agent capabilities from terminal and TypeScript</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="232" viewBox="0 0 1200 232" role="img" aria-labelledby="title desc">
+  <title id="title">BeatAPI CLI &amp; TypeScript SDK</title>
+  <desc id="desc">AI models and data APIs for your terminal and coding agents.</desc>
   <defs>
-    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#7d8590" stroke-opacity=".12"/></pattern>
-    <linearGradient id="connector"><stop stop-color="#2563FF"/><stop offset="1" stop-color="#7d8590"/></linearGradient>
+    <linearGradient id="panel" x2="1" y2=".4">
+      <stop stop-color="#0a101d"/><stop offset="1" stop-color="#102144"/>
+    </linearGradient>
+    <linearGradient id="wave">
+      <stop stop-color="#3c68f6"/><stop offset=".58" stop-color="#69afff"/><stop offset="1" stop-color="#67e8ed"/>
+    </linearGradient>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="10" r="1.25" fill="#a3c5ff" opacity=".14"/>
+    </pattern>
   </defs>
-  <style>
-    .sans { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-    .mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
-    .serif { font-family: Georgia, "Times New Roman", serif; }
-    .small { font-size: 18px; font-weight: 700; } .tiny { font-size: 14px; font-weight: 600; } .symbol { font-size: 34px; font-weight: 800; }
-  </style>
-  <rect width="1200" height="400" rx="24" fill="#0b0f14"/>
-  <rect width="1200" height="400" rx="24" fill="url(#grid)" opacity=".45"/>
-  <text x="72" y="72" fill="#2563FF" class="mono small" letter-spacing="2">AGENT ROUTER FOR EVERYTHING</text>
-  <text x="72" y="190" fill="#f0f6fc" class="sans" font-size="76" font-weight="800" letter-spacing="-2">BeatAPI CLI + SDK</text>
-  <text x="76" y="242" fill="#7d8590" class="sans" font-size="22" font-weight="600">Route Agent capabilities from terminal and TypeScript</text>
-
-  <g transform="translate(760 76)">
-  <rect width="360" height="248" rx="18" fill="#111820" stroke="#7d8590" stroke-opacity=".45"/>
-  <text x="24" y="42" fill="#2563FF" class="mono small">beatapi capabilities search</text>
-  <path d="M24 64H336" stroke="#7d8590" stroke-opacity=".35"/>
-  <rect x="24" y="88" width="132" height="40" rx="8" fill="#2563FF" fill-opacity=".12" stroke="#2563FF"/>
-  <text x="42" y="114" fill="#2563FF" class="mono tiny">REQUEST</text>
-  <path d="M162 108H218" stroke="#2563FF" stroke-width="2"/><path d="M210 101l9 7-9 7" fill="none" stroke="#2563FF" stroke-width="2"/>
-  <rect x="224" y="88" width="112" height="40" rx="8" fill="#2563FF" fill-opacity=".12" stroke="#2563FF"/>
-  <text x="246" y="114" fill="#2563FF" class="mono tiny">OUTPUT</text>
-  <circle cx="36" cy="180" r="6" fill="#2563FF"/><path d="M48 180H310" stroke="#7d8590" stroke-width="2" stroke-dasharray="7 8"/>
-  <circle cx="324" cy="180" r="6" fill="#2563FF"/>
-  <text x="24" y="222" fill="#7d8590" class="mono tiny">REQUEST → TASK → VERIFIED OUTPUT</text>
-</g>
+  <rect width="1200" height="232" rx="18" fill="url(#panel)"/>
+  <rect x="660" width="520" height="232" fill="url(#dots)"/>
+  <g font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">
+    <text x="62" y="117" fill="#f6f9ff" font-size="78" letter-spacing="-3" font-weight="700">BeatAPI<tspan fill="#74acff"> CLI</tspan></text>
+    <text x="66" y="169" fill="#c8d7f0" font-size="26">AI models, data APIs and a TypeScript SDK</text>
+  </g>
+  <path stroke="url(#wave)" stroke-width="11" stroke-linecap="round" fill="none"
+    d="M707 113v6 M727 108v16 M747 99v34 M767 85v62 M787 96v40 M807 104v24 M827 76v80 M847 52v128 M867 68v96 M887 91v50 M907 103v26 M927 86v60 M947 56v120 M967 36v160 M987 63v106 M1007 79v74 M1027 100v32 M1047 108v16 M1067 97v38 M1087 87v58 M1107 102v28 M1127 109v14 M1147 113v6"/>
 </svg>

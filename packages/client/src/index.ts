@@ -1,5 +1,7 @@
 export {
   BeatAPIClient,
+  PENDING_STATUSES,
+  ACTIONABLE_OR_TERMINAL_STATUSES,
   type BeatAPIClientOptions,
   type BeatAPIDeleteResult,
   type BeatAPIEffect,

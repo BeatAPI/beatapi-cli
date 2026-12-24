@@ -23,7 +23,7 @@ test("preview and stored result reads preserve next instructions without re-runn
     { query: "test" },
     { idempotencyKey: "once", view: "preview", max_items: 2 },
   );
-  assert.equal(started.next?.action, "result");
+  assert.deepEqual(started.next, { action: "result" });
   const result = await client.getCapabilityResult(
     "data:web.search",
     "request_fixture",

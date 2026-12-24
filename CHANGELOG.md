@@ -7,6 +7,16 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `npx beatapi init` installs the [official skill](https://beatapi.io/SKILL.md)
+  for detected or selected coding agents, with dry runs and offline fallback.
+- `beatapi doctor --json` checks anonymous discovery, the skill and local setup.
+  It checks usage when credentials are available.
+- `beatapi download URL --out PATH` streams and validates HTTPS media or JSON.
+  Capability run, status and result accept `--download-dir` to save media and
+  print a compact summary. Existing commands retain their default output.
+
 ## [0.4.0] - 2026-10-22
 
 ### Added

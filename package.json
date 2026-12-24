@@ -2,7 +2,8 @@
   "name": "beatapi-cli-workspace",
   "version": "0.4.0",
   "private": true,
-  "description": "Official CLI and TypeScript SDK for BeatAPI, the professional capability layer for any agent.",
+  "homepage": "https://beatapi.io/docs",
+  "description": "BeatAPI AI Model & Data API CLI and TypeScript SDK for video, image generation, social data and web search.",
   "type": "module",
   "workspaces": [
     "packages/*"
@@ -34,5 +35,18 @@
     "brace-expansion": "5.0.9",
     "js-yaml": "4.3.2"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "keywords": [
+    "ai-agent-cli",
+    "ai-model-api",
+    "data-api",
+    "typescript-sdk",
+    "claude-code",
+    "cursor",
+    "codex-cli",
+    "video-api",
+    "image-api",
+    "social-data-api",
+    "web-search-api"
+  ]
 }

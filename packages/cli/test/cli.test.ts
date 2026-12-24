@@ -11,7 +11,13 @@ import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import test from "node:test";
 
+import { BeatAPIClient } from "beatapi-client";
 import { run } from "../src/cli.js";
+
+function mockClient(methods: object) {
+  const client = new BeatAPIClient({ fetch: async () => assert.fail("Unexpected request") });
+  return Object.assign(client, methods);
+}
 
 function outputCollector() {
   let stdout = "";
@@ -43,7 +49,7 @@ test("auth login validates usage before storing the key", async () => {
       },
       delete: async () => undefined,
     },
-    createClient: () => ({
+    createClient: () => mockClient({
       getUsage: async () => ({
         credit_balance: 50,
         concurrency: { limit: 1, active: 0 },
@@ -67,7 +73,7 @@ test("auth status reports environment authentication without revealing the key",
       set: async () => undefined,
       delete: async () => undefined,
     },
-    createClient: () => ({
+    createClient: () => mockClient({
       getUsage: async () => ({
         credit_balance: 40,
         concurrency: { limit: 1, active: 0 },
@@ -93,7 +99,7 @@ test("anonymous workflow discovery never reads credentials", async () => {
       set: async () => undefined,
       delete: async () => undefined,
     },
-    createClient: () => ({
+    createClient: () => mockClient({
       listWorkflows: async () => [{ id: "music-video" }],
     }),
   });
@@ -110,7 +116,7 @@ test("task wait sends progress to stderr and result JSON to stdout", async () =>
     {
       ...output.io,
       apiKey: "sk_test",
-      createClient: () => ({
+      createClient: () => mockClient({
         waitForTask: async (
           _taskId: string,
           options: { onUpdate?: (task: { id: string; status: string }, attempt: number) => void },
@@ -152,7 +158,7 @@ test("supports music-video manual workflow and webhook commands", async () => {
   assert.equal(
     await run(
       ["music-video", "shots", "edit", "task", "shot", "--prompt", "new"],
-      { ...output.io, apiKey: "sk_test", createClient: () => client },
+      { ...output.io, apiKey: "sk_test", createClient: () => mockClient(client) },
     ),
     0,
   );
@@ -160,14 +166,14 @@ test("supports music-video manual workflow and webhook commands", async () => {
     await run(["music-video", "shots", "media", "task", "shot"], {
       ...output.io,
       apiKey: "sk_test",
-      createClient: () => client,
+      createClient: () => mockClient(client),
     }),
     0,
   );
   assert.equal(
     await run(
       ["music-video", "compose", "task", "--shot", "shot", "--shot", "shot2"],
-      { ...output.io, apiKey: "sk_test", createClient: () => client },
+      { ...output.io, apiKey: "sk_test", createClient: () => mockClient(client) },
     ),
     0,
   );
@@ -175,7 +181,7 @@ test("supports music-video manual workflow and webhook commands", async () => {
     await run(["webhooks", "list"], {
       ...output.io,
       apiKey: "sk_test",
-      createClient: () => client,
+      createClient: () => mockClient(client),
     }),
     0,
   );
@@ -218,7 +224,7 @@ test("supports realtime session create, get, and close commands", async () => {
         "--idempotency-key",
         "rt_cli_test",
       ],
-      { ...output.io, apiKey: "sk_test", createClient: () => client },
+      { ...output.io, apiKey: "sk_test", createClient: () => mockClient(client) },
     ),
     0,
   );
@@ -226,7 +232,7 @@ test("supports realtime session create, get, and close commands", async () => {
     await run(["realtime", "sessions", "get", "brt_test"], {
       ...output.io,
       apiKey: "sk_test",
-      createClient: () => client,
+      createClient: () => mockClient(client),
     }),
     0,
   );
@@ -234,7 +240,7 @@ test("supports realtime session create, get, and close commands", async () => {
     await run(["realtime", "sessions", "close", "brt_test"], {
       ...output.io,
       apiKey: "sk_test",
-      createClient: () => client,
+      createClient: () => mockClient(client),
     }),
     0,
   );
@@ -273,7 +279,7 @@ test("validates realtime session duration and origins", async () => {
       {
         ...output.io,
         apiKey: "sk_test",
-        createClient: () => ({ createRealtimeSession: async () => ({}) }),
+        createClient: () => mockClient({ createRealtimeSession: async () => ({}) }),
       },
     ),
     /15, 60, or 300/,
@@ -296,7 +302,7 @@ test("webhook creation stores the one-time secret instead of printing it", async
         ...output.io,
         apiKey: "sk_test",
         env: { BEATAPI_CONFIG_DIR: directory },
-        createClient: () => ({
+        createClient: () => mockClient({
           createWebhook: async () => ({
             id: "wh_test",
             url: "https://example.com/webhooks/beatapi",
@@ -341,7 +347,7 @@ test("webhook creation rolls back when secure secret storage fails", async () =>
         ...output.io,
         apiKey: "sk_test",
         env: { BEATAPI_CONFIG_DIR: directory },
-        createClient: () => ({
+        createClient: () => mockClient({
           createWebhook: async () => ({
             id: "wh_test",
             url: "https://example.com/webhooks/beatapi",

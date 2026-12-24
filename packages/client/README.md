@@ -1,9 +1,7 @@
 # beatapi-client
 
-**The professional capability layer for any agent.**
-
-Official JavaScript and TypeScript SDK for BeatAPI model, data, and workflow
-APIs, with capability discovery and task polling. Use it in a trusted server,
+Official JavaScript and TypeScript SDK for [BeatAPI](https://beatapi.io).
+Discover models, call data APIs and poll media tasks. Use it in a trusted server,
 script, or agent application.
 
 ## Install and discover
@@ -28,8 +26,8 @@ if (reference) {
 }
 ```
 
-Search and Inspect are anonymous. Create a key in the
-[dashboard](https://beatapi.io/dashboard/apikeys) for execution, then construct
+Search and Inspect are anonymous. [Get an API key](https://beatapi.io/dashboard/apikeys)
+for execution, then construct
 `new BeatAPIClient({ apiKey: process.env.BEATAPI_API_KEY })`. Never expose that
 key in browser code.
 
