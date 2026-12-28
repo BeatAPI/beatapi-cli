@@ -1,0 +1,35 @@
+name: Python packages
+on:
+  pull_request:
+    paths:
+      - 'python/**'
+      - '.github/workflows/python.yml'
+      - '.github/workflows/publish-pypi.yml'
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - run: uv build python/beatapi
+      - run: uv build python/beatapi-langchain
+      - name: Test installed wheels
+        run: |
+          uv venv --python 3.10
+          uv pip install python/*/dist/*.whl pytest
+          .venv/bin/beatapi --help
+          .venv/bin/pytest -q python
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python-packages
+          path: |
+            python/*/dist/*.whl
+            python/*/dist/*.tar.gz
+          if-no-files-found: error

@@ -1,0 +1,36 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+version = "0.1.0"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = ["beatapi>=0.1.0", "langchain-core>=0.3.0"]
+name = "beatapi-langchain"
+description = "LangChain tools for BeatAPI media generation, live social scrapers, SEO data, and web search APIs."
+readme = "PYPI_README.md"
+keywords = [
+    "beatapi",
+    "langchain",
+    "langchain-tools",
+    "ai-agents",
+    "video-generation",
+    "image-generation",
+    "web-search-api",
+    "seo-api",
+    "social-scraper",
+    "basetool",
+]
+
+[project.urls]
+Homepage = "https://beatapi.io/docs/integrations"
+Pricing = "https://beatapi.io/pricing"
+Documentation = "https://beatapi.io/docs"
+Models = "https://beatapi.io/model"
+Repository = "https://github.com/BeatAPI/beatapi-cli"
+Issues = "https://github.com/BeatAPI/beatapi-cli/issues"
+
+[tool.hatch.build.targets.sdist]
+include = ["/beatapi_langchain", "/tests", "/PYPI_README.md", "/LICENSE"]
