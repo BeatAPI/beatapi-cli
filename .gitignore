@@ -6,3 +6,7 @@ coverage/
 dist/
 *.tsbuildinfo
 .worktrees/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.venv/

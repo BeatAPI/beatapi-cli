@@ -1,0 +1,39 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+version = "0.1.0"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = ["httpx>=0.27"]
+name = "beatapi"
+description = "Python SDK and CLI for BeatAPI: AI video, image, LLM, social scraper, SEO, and web search APIs."
+readme = "PYPI_README.md"
+keywords = [
+    "beatapi",
+    "ai-api",
+    "python-sdk",
+    "cli",
+    "video-generation",
+    "image-generation",
+    "llm-api",
+    "web-search-api",
+    "seo-api",
+    "social-scraper",
+]
+
+[project.urls]
+Homepage = "https://beatapi.io/"
+Pricing = "https://beatapi.io/pricing"
+Documentation = "https://beatapi.io/docs/integrations/cli"
+Models = "https://beatapi.io/model"
+Repository = "https://github.com/BeatAPI/beatapi-cli"
+Issues = "https://github.com/BeatAPI/beatapi-cli/issues"
+
+[project.scripts]
+beatapi = "beatapi.cli:main"
+
+[tool.hatch.build.targets.sdist]
+include = ["/beatapi", "/tests", "/PYPI_README.md", "/LICENSE"]
